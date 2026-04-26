@@ -1,0 +1,67 @@
+using UnityEngine;
+using TMPro;
+using System.Collections;
+using UnityEngine.SceneManagement;
+
+public class UIHandler : MonoBehaviour
+{
+    [SerializeField]
+    TextMeshProUGUI distanceTravelledText;
+
+    [SerializeField]
+    TextMeshProUGUI diamondsCollectedText;
+
+    [SerializeField]
+    TextMeshProUGUI gameOverText;
+
+    [SerializeField]
+    CanvasGroup gameOverCanvasGroup;
+
+    CarHandler playerCarHandler;
+
+    void Awake()
+    {
+        playerCarHandler = GameObject.FindGameObjectWithTag("Player").GetComponent<CarHandler>();
+        playerCarHandler.OnPlayerCrashed += PlayerCarHandler_OnPlayerCrashed;
+    }
+
+    void Start()
+    {
+        gameOverCanvasGroup.interactable = false;
+        gameOverCanvasGroup.alpha = 0;
+    }
+
+    void Update()
+    {
+        distanceTravelledText.text = playerCarHandler.DistanceTravelled.ToString("000000");
+        diamondsCollectedText.text = "DIAMONDS\n" + DiamondManager.Instance.DiamondsCollected.ToString("000");
+    }
+
+    IEnumerator StartGameOverAnimationCO()
+    {
+        yield return new WaitForSecondsRealtime(3.0f);
+
+        gameOverCanvasGroup.interactable = true;
+
+        while (gameOverCanvasGroup.alpha < 0.8f)
+        {
+            gameOverCanvasGroup.alpha = Mathf.MoveTowards(gameOverCanvasGroup.alpha, 1.0f, Time.deltaTime * 2);
+
+            yield return null;
+        }
+    }
+
+    void PlayerCarHandler_OnPlayerCrashed(CarHandler obj)
+    {
+        gameOverText.text = $"DISTANCE {distanceTravelledText.text}\nDIAMONDS {DiamondManager.Instance.DiamondsCollected.ToString("000")}";
+
+        StartCoroutine(StartGameOverAnimationCO());
+    }
+
+    public void OnRestartClicked()
+    {
+        Time.timeScale = 1.0f;
+
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+}
